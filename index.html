@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local City Climate Action Workshop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <main class="card-container">
+        <!-- Form Section -->
+        <div class="card" id="form-card">
+            <div class="card-header">
+                <div class="icon-wrapper">
+                    <i class="fa-solid fa-earth-asia"></i>
+                </div>
+                <h1>ออกแบบเมืองสู้ภัยภูมิอากาศ</h1>
+                <p class="subtitle">Local City Climate Action Workshop</p>
+            </div>
+
+            <div class="card-body">
+                <h2 id="roundTitle" style="text-align:center; color:var(--primary); margin-bottom:1.5rem; font-size: 1.5rem;">รอบที่ 1: การจัดการเบื้องต้น (ทรัพยากรจำกัด)</h2>
+                
+                <p class="instruction" id="roundInstruction">
+                    สวมบทบาทเป็น <strong>ผู้บริหารท้องถิ่น</strong> เลือกการ์ดภัยที่เผชิญและมาตรการแก้ปัญหา เพื่อค้นพบสไตล์การทำงานของคุณ!
+                </p>
+
+                <form id="climate-form">
+                    <div class="form-group" id="playerInfoGroup">
+                        <label>1. ข้อมูลพื้นฐานผู้เล่น (ข้อมูลจริง)</label>
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px;">
+                            <input type="text" id="orgType" placeholder="ประเภทหน่วยงาน (เช่น อบต., เทศบาล, เอกชน)" style="width: 100%;" required>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <input type="number" id="expYears" placeholder="ประสบการณ์ทำงาน (ปี)" min="0" style="width: 100%;" required>
+                            <select id="disasterExp" style="width: 100%;" required>
+                                <option value="">-- เคยรับมือภัยพิบัติหรือไม่ --</option>
+                                <option value="เคย">เคย</option>
+                                <option value="ไม่เคย">ไม่เคย</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="roleGroup">
+                        <label>2. บทบาทสมมุติในการเล่นเกม</label>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="roleSelect" required style="width: 40%;">
+                                <option value="">-- เลือกตำแหน่ง --</option>
+                                <option value="นายกเทศมนตรี">นายกเทศมนตรี</option>
+                                <option value="ผู้ว่าฯ">ผู้ว่าฯ</option>
+                                <option value="รองนายกเทศมนตรี">รองนายกเทศมนตรี</option>
+                                <option value="รองผู้ว่าฯ">รองผู้ว่าฯ</option>
+                                <option value="ปลัด">ปลัด</option>
+                                <option value="กำนัน">กำนัน</option>
+                                <option value="ผู้ใหญ่บ้าน">ผู้ใหญ่บ้าน</option>
+                                <option value="อื่นๆ">อื่นๆ (โปรดระบุ)</option>
+                            </select>
+                            <input type="text" id="roleName" placeholder="ระบุชื่อของคุณ (เช่น สมชาย สายลุย)" required style="width: 60%;">
+                        </div>
+                        <input type="text" id="roleOther" placeholder="โปรดระบุตำแหน่งของคุณ..." class="hidden" style="margin-top: 10px; width: 100%; padding: 0.8rem; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #fff; border-radius: 8px;">
+                    </div>
+
+                    <div class="form-group" id="hazardGroup">
+                        <label>3. เลือกการ์ดภัยที่คิดว่าจะแก้ไข <span class="badge">(เลือก 1 ภัย)</span></label>
+                        <div class="visual-card-grid" id="hazardGrid"></div>
+                        <small class="error-msg" id="hazardError"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>4. เลือกการ์ดมาตรการ Mitigation <span class="badge">(เลือก 2 มาตรการ)</span></label>
+                        <div class="visual-card-grid" id="mitigationGrid"></div>
+                        <small class="error-msg" id="mitigationError"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>5. เลือกการ์ดมาตรการ Adaptation <span class="badge">(เลือก 2 มาตรการ)</span></label>
+                        <div class="visual-card-grid" id="adaptationGrid"></div>
+                        <small class="error-msg" id="adaptationError"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>6. เลือกการ์ดระบบเมืองที่สำคัญ <span class="badge">(เลือก 1 ระบบ)</span></label>
+                        <div class="visual-card-grid" id="systemGrid"></div>
+                        <small class="error-msg" id="systemError"></small>
+                    </div>
+
+                    <button type="submit" class="action-btn w-100" id="submitBtn">วิเคราะห์ผลลัพธ์รอบที่ 1 <i class="fa-solid fa-chart-pie"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div class="card hidden" id="result-card">
+            <div class="card-header" style="margin-bottom: 1.5rem;">
+                <div class="icon-wrapper">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <h1 id="resultRoundTitle">ผลการวิเคราะห์ รอบที่ 1</h1>
+                <h2 id="resultRoleName" class="highlight-text"></h2>
+            </div>
+            
+            <div class="card-body result-body">
+                <div class="result-section">
+                    <h3>สไตล์ผู้บริหารของคุณคือ:</h3>
+                    <div class="style-badge" id="managementStyle"></div>
+                    <p id="styleDescription" style="margin-top: 10px; color: var(--text-muted);"></p>
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-box strengths">
+                        <h4><i class="fa-solid fa-star"></i> จุดเด่นของคุณ</h4>
+                        <p id="strengthsText"></p>
+                    </div>
+                    <div class="result-box improvements">
+                        <h4><i class="fa-solid fa-triangle-exclamation"></i> สิ่งที่ควรปรับปรุง</h4>
+                        <p id="improvementsText"></p>
+                        <p id="hazardRequirementText" style="margin-top: 8px; font-size: 0.9em; opacity: 0.8;"></p>
+                    </div>
+                </div>
+                
+                <div class="radar-placeholder">
+                    <h4>คะแนนศักยภาพมาตรการ (เฉลี่ย)</h4>
+                    <div class="score-bars" id="scoreBars">
+                        <!-- Bars injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Chosen Cards Section -->
+                <div id="chosenCardsSection" class="hidden" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <h3 style="text-align: center; margin-bottom: 1.5rem; color: var(--primary);">การ์ดที่คุณเลือกในแต่ละรอบ</h3>
+                    <div class="rounds-comparison" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div class="round-summary-box" style="flex: 1; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 1rem; min-width: 250px;">
+                            <h4 style="color: #fff; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 5px;">รอบที่ 1</h4>
+                            <ul id="r1CardList" style="list-style: none; padding: 0; margin: 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;"></ul>
+                        </div>
+                        <div class="round-summary-box" id="r2Box" class="hidden" style="flex: 1; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 1rem; min-width: 250px;">
+                            <h4 style="color: #fff; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 5px;">รอบที่ 2</h4>
+                            <ul id="r2CardList" style="list-style: none; padding: 0; margin: 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison Section (Hidden in Round 1) -->
+                <div id="comparisonSection" class="hidden" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <h3 style="text-align: center; margin-bottom: 1rem; color: var(--primary);">การเปลี่ยนแปลงเมื่อปลดล็อกศักยภาพ</h3>
+                    <p id="evolutionText" style="text-align: center; font-size: 1.1rem; color: #fff; margin-bottom: 1.5rem;"></p>
+                    <div class="result-grid" style="margin-bottom: 0;">
+                        <div class="result-box" style="background: rgba(86, 171, 47, 0.1); border-color: rgba(86, 171, 47, 0.3);">
+                            <h4 style="color: #56ab2f;"><i class="fa-solid fa-arrow-trend-up"></i> มิติที่พัฒนาขึ้น</h4>
+                            <ul id="improvedDimensions" style="padding-left: 20px; color: var(--text-muted); line-height: 1.6;"></ul>
+                        </div>
+                        <div class="result-box" style="background: rgba(255, 154, 158, 0.1); border-color: rgba(255, 154, 158, 0.3);">
+                            <h4 style="color: var(--accent);"><i class="fa-solid fa-bullseye"></i> สิ่งที่ยังเป็นความท้าทาย</h4>
+                            <ul id="remainingGaps" style="padding-left: 20px; color: var(--text-muted); line-height: 1.6;"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Persona & Rubric Section (Hidden initially) -->
+                <div id="personaSection" class="hidden" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <h2 style="text-align: center; color: var(--primary); margin-bottom: 1rem;">บทสรุปประเภทผู้นำของคุณ</h2>
+                    
+                    <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; text-align: center;">
+                        <h3 id="personaTitle" style="color: #fff; font-size: 1.5rem; margin-bottom: 0.5rem;"></h3>
+                        <p id="personaDesc" style="color: var(--text-muted); margin-bottom: 1rem;"></p>
+                        <div style="display: inline-block; padding: 0.5rem 1.5rem; border-radius: 20px; background: rgba(255,255,255,0.1); font-weight: bold;">
+                            คะแนนรวม: <span id="personaTotalScore" style="color: var(--primary); font-size: 1.2rem;"></span>/24
+                        </div>
+                        <p id="personaTier" style="color: #fff; margin-top: 0.5rem; font-weight: bold;"></p>
+                    </div>
+
+                    <!-- Rubric Table -->
+                    <div style="overflow-x: auto; margin-bottom: 2rem;">
+                        <table style="width: 100%; border-collapse: collapse; background: rgba(0,0,0,0.2); border-radius: 8px; overflow: hidden; color: #fff;">
+                            <thead>
+                                <tr style="background: rgba(255,255,255,0.1); text-align: left;">
+                                    <th style="padding: 1rem;">เกณฑ์การประเมิน</th>
+                                    <th style="padding: 1rem; text-align: center;">คะแนน (1-4)</th>
+                                    <th style="padding: 1rem;">ข้อสังเกต</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rubricTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Detailed Analysis -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                        <div class="analysis-box" style="background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--primary);">
+                            <h4 style="color: #fff; margin-bottom: 10px;"><i class="fa-solid fa-user-tie"></i> ภาพรวมผู้นำ</h4>
+                            <p id="personaOverview" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin: 0;"></p>
+                        </div>
+                        
+                        <div class="analysis-box" style="background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #56ab2f;">
+                            <h4 style="color: #fff; margin-bottom: 10px;"><i class="fa-solid fa-lightbulb"></i> วิเคราะห์จากการ์ด</h4>
+                            <ul id="personaCardInsights" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; padding-left: 1.2rem; margin: 0;"></ul>
+                        </div>
+
+                        <div class="analysis-box" style="background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--accent);">
+                            <h4 style="color: #fff; margin-bottom: 10px;"><i class="fa-solid fa-triangle-exclamation"></i> จุดที่อาจยังขาด</h4>
+                            <ul id="personaWeaknesses" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; padding-left: 1.2rem; margin: 0;"></ul>
+                        </div>
+
+                        <div class="analysis-box" style="background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #f2994a;">
+                            <h4 style="color: #fff; margin-bottom: 10px;"><i class="fa-solid fa-book-open"></i> ควรเสริมการอบรมเรื่อง</h4>
+                            <ul id="personaTrainings" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; padding-left: 1.2rem; margin: 0;"></ul>
+                        </div>
+                        
+                        <div class="analysis-box" style="background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #9b59b6;">
+                            <h4 style="color: #fff; margin-bottom: 10px;"><i class="fa-solid fa-cards-blank"></i> แนะนำให้ศึกษาการ์ดเพิ่มเติม</h4>
+                            <ul id="personaRecCards" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; padding-left: 1.2rem; margin: 0;"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resultActionButtons" style="display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
+                    <button type="button" class="action-btn" style="flex: 1; min-width: 200px;" id="nextRoundBtn">เริ่มเล่นรอบที่ 2 (ปลดล็อกมาตรการระดับนโยบาย) <i class="fa-solid fa-unlock-keyhole"></i></button>
+                    <button type="button" class="action-btn hidden" style="flex: 1; min-width: 200px; background: linear-gradient(135deg, #606c88, #3f4c6b);" id="resetBtn"><i class="fa-solid fa-rotate-left"></i> เริ่มเกมใหม่ทั้งหมด</button>
+                    <button type="button" class="action-btn hidden" style="flex: 1; min-width: 200px; background: linear-gradient(135deg, #e52d27, #b31217);" id="exportPdfBtn"><i class="fa-solid fa-file-pdf"></i> บันทึกผลเป็น PDF</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Info Modal -->
+    <div id="infoModal" class="modal-backdrop hidden">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModalBtn"><i class="fa-solid fa-xmark"></i></button>
+            <h2 id="modalTitle" style="color:var(--primary); margin-bottom:5px; text-align: center;"></h2>
+            <h4 id="modalSubtitle" style="color:var(--text-muted); margin-bottom:20px; font-weight: 500; text-align: center;"></h4>
+            <img id="modalImg" src="" alt="Card Full Image" class="modal-full-img">
+            <p id="modalDesc" style="line-height:1.6; font-size:1.05rem;"></p>
+        </div>
+    </div>
+
+    <!-- Dedicated 1-Page PDF Template -->
+    <div id="pdf-template" style="position: absolute; left: -9999px; width: 794px; height: 1123px; background: #fff; color: #333; padding: 30px; box-sizing: border-box; font-family: 'Sarabun', sans-serif;">
+        <!-- Header -->
+        <div style="text-align: center; border-bottom: 2px solid #13293D; padding-bottom: 10px; margin-bottom: 15px;">
+            <h1 style="color: #13293D; margin: 0; font-size: 24px;">รายงานการวิเคราะห์ศักยภาพผู้นำ</h1>
+            <h3 style="color: #606c88; margin: 5px 0 0 0; font-size: 16px;">Local City Climate Action Workshop</h3>
+            <p style="margin: 10px 0 0 0; font-size: 14px; font-weight: bold;">ผู้เล่น: <span id="pdfPlayerName"></span></p>
+            <p id="pdfTimeInfo" style="margin: 5px 0 0 0; font-size: 12px; color: #888;"></p>
+        </div>
+
+        <!-- Chosen Cards Row (R1 and R2) -->
+        <div style="display: flex; gap: 15px; margin-bottom: 15px; height: 320px;">
+            <!-- Round 1 -->
+            <div style="flex: 1; border: 1px solid #ddd; border-radius: 8px; padding: 10px; background: #f9f9f9; display: flex; flex-direction: column;">
+                <h4 style="margin: 0 0 10px 0; color: #13293D; font-size: 14px; text-align: center; border-bottom: 1px solid #ddd; padding-bottom: 5px;">การ์ดที่เลือกในรูปที่ 1 (ทรัพยากรจำกัด)</h4>
+                <div id="pdfR1Cards" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; flex-grow: 1;"></div>
+            </div>
+            <!-- Round 2 -->
+            <div style="flex: 1; border: 1px solid #ddd; border-radius: 8px; padding: 10px; background: #f9f9f9; display: flex; flex-direction: column;">
+                <h4 style="margin: 0 0 10px 0; color: #13293D; font-size: 14px; text-align: center; border-bottom: 1px solid #ddd; padding-bottom: 5px;">การ์ดที่เลือกในรูปที่ 2 (ปลดล็อกนโยบาย)</h4>
+                <div id="pdfR2Cards" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; flex-grow: 1;"></div>
+            </div>
+        </div>
+
+        <!-- Graphs & Persona Row -->
+        <div style="display: flex; gap: 15px; height: 300px; margin-bottom: 15px;">
+            <!-- Score Bars -->
+            <div style="flex: 1; border: 1px solid #ddd; border-radius: 8px; padding: 15px; background: #fff;">
+                <h4 style="margin: 0 0 15px 0; color: #13293D; font-size: 14px; text-align: center;">กราฟคะแนนเปรียบเทียบ 4 มิติ</h4>
+                <div id="pdfScoreBars" style="display: flex; flex-direction: column; justify-content: space-around; height: calc(100% - 40px);"></div>
+                <div style="margin-top: 5px; font-size: 10px; color: #666; text-align: center;">* แถบสีอ่อน = รูปที่ 1, แถบสีเข้ม = รูปที่ 2</div>
+            </div>
+            
+            <!-- Persona Summary -->
+            <div style="flex: 1; border: 1px solid #ddd; border-radius: 8px; padding: 15px; background: #13293D; color: #fff;">
+                <h4 style="margin: 0 0 10px 0; color: #4facfe; font-size: 16px; text-align: center;">บทวิเคราะห์บุคลิกผู้นำ</h4>
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h2 id="pdfPersonaTitle" style="margin: 0; color: #fff; font-size: 20px;"></h2>
+                    <p id="pdfPersonaDesc" style="margin: 5px 0 10px 0; font-size: 12px; color: #ccc;"></p>
+                    <div style="background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 15px; display: inline-block; font-size: 14px; font-weight: bold;">คะแนน: <span id="pdfPersonaScore"></span>/24</div>
+                </div>
+                <p id="pdfPersonaOverview" style="font-size: 12px; line-height: 1.6; margin: 0;"></p>
+            </div>
+        </div>
+
+        <!-- Strengths & Weaknesses Row -->
+        <div style="display: flex; gap: 15px; height: 260px;">
+            <div style="flex: 1; border: 1px solid #56ab2f; border-radius: 8px; padding: 15px; background: rgba(86,171,47,0.05);">
+                <h4 style="margin: 0 0 10px 0; color: #56ab2f; font-size: 14px;"><i class="fa-solid fa-lightbulb"></i> จุดแข็ง (Strengths)</h4>
+                <ul id="pdfStrengths" style="margin: 0; padding-left: 20px; font-size: 12px; line-height: 1.6; color: #333;"></ul>
+            </div>
+            <div style="flex: 1; border: 1px solid #f2994a; border-radius: 8px; padding: 15px; background: rgba(242,153,74,0.05);">
+                <h4 style="margin: 0 0 10px 0; color: #f2994a; font-size: 14px;"><i class="fa-solid fa-triangle-exclamation"></i> สิ่งที่ควรพัฒนาเพิ่มเติม (Improvements)</h4>
+                <ul id="pdfImprovements" style="margin: 0; padding-left: 20px; font-size: 12px; line-height: 1.6; color: #333;"></ul>
+                
+                <h4 style="margin: 15px 0 5px 0; color: #f2994a; font-size: 12px;">หัวข้อที่ควรอบรม:</h4>
+                <ul id="pdfTrainings" style="margin: 0; padding-left: 20px; font-size: 12px; line-height: 1.4; color: #555;"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="imagesBase64.js"></script>
+    <script src="persona.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ข้อมูลผู้เล่น</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4ade80;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 30px;
+        }
+
+        /* State Messages */
+        .message-box {
+            text-align: center;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .error-msg {
+            color: #ef4444;
+        }
+
+        /* Table Styles */
+        .table-responsive {
+            overflow-x: auto;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        th {
+            background: rgba(0,0,0,0.2);
+            font-weight: 600;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            background: rgba(74, 222, 128, 0.2);
+            color: var(--primary);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+        
+        .score {
+            font-weight: bold;
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📊 สรุปข้อมูลการเล่น (Dashboard)</h1>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="message-box">
+            <div class="loading-spinner"></div>
+            <div>กำลังดึงข้อมูลจากฐานข้อมูล...</div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="message-box error-msg" style="display: none;">
+            <div style="font-size: 2rem; margin-bottom: 10px;">⚠️</div>
+            <div id="errorText">เกิดข้อผิดพลาดในการดึงข้อมูล</div>
+            <button onclick="fetchData()" style="margin-top: 15px; padding: 8px 16px; cursor: pointer; background: var(--primary); border: none; border-radius: 4px; color: #000; font-family: inherit;">ลองใหม่</button>
+        </div>
+
+        <!-- No Data State -->
+        <div id="noDataState" class="message-box" style="display: none;">
+            <div style="font-size: 2rem; margin-bottom: 10px;">📭</div>
+            <div>ยังไม่มีข้อมูลการเล่นในระบบ</div>
+        </div>
+
+        <!-- Data Table -->
+        <div id="dataState" class="table-responsive" style="display: none;">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>วันที่ / เวลา</th>
+                        <th>รหัสผู้เล่น</th>
+                        <th>ชื่อผู้เล่น</th>
+                        <th>หน่วยงาน</th>
+                        <th>เวลาที่ใช้</th>
+                        <th>รอบ 1: ภัย / ระบบ</th>
+                        <th>รอบ 2: ภัย / ระบบ</th>
+                        <th>สไตล์ผู้นำ (Persona)</th>
+                        <th>คะแนนรวม</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data rows will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://gwrxkptbrpssnmrvnkfu.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3cnhrcHRicnBzc25tcnZua2Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMDgwOTYsImV4cCI6MjA5NzU4NDA5Nn0.Qvx1-6bqbS61p_bIiH3ekCXnwAlvD3sU0sC2uJgmK_E";
+
+        function showState(stateId) {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('errorState').style.display = 'none';
+            document.getElementById('noDataState').style.display = 'none';
+            document.getElementById('dataState').style.display = 'none';
+            document.getElementById(stateId).style.display = 'block';
+        }
+
+        async function fetchData() {
+            showState('loadingState');
+
+            try {
+                // Fetch data from Supabase (ordered by id descending - newest first)
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/game_sessions?select=*&order=id.desc`, {
+                    method: 'GET',
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`การตอบสนองจากเซิร์ฟเวอร์ผิดพลาด (รหัส: ${response.status})`);
+                }
+
+                const data = await response.json();
+
+                if (data.length === 0) {
+                    showState('noDataState');
+                    return;
+                }
+
+                renderTable(data);
+                showState('dataState');
+
+            } catch (error) {
+                console.error("Fetch error:", error);
+                document.getElementById('errorText').innerText = "ดึงข้อมูลไม่สำเร็จ: " + error.message;
+                showState('errorState');
+            }
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = ''; // Clear old data
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                
+                tr.innerHTML = `
+                    <td style="color: var(--text-muted); font-size: 0.9rem;">${row.played_timestamp || '-'}</td>
+                    <td><strong>${row.player_code || '-'}</strong></td>
+                    <td>${row.player_name || '-'}</td>
+                    <td>${row.organization_type || '-'}</td>
+                    <td>${row.time_spent_mins || 0} นาที</td>
+                    <td>
+                        <div style="font-size: 0.85rem;">
+                            <span style="color: #ef4444;">${row.r1_hazard || '-'}</span><br>
+                            <span style="color: #3b82f6;">${row.r1_system || '-'}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-size: 0.85rem;">
+                            <span style="color: #ef4444;">${row.r2_hazard || '-'}</span><br>
+                            <span style="color: #3b82f6;">${row.r2_system || '-'}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge">${row.persona_style || '-'}</span></td>
+                    <td class="score">${row.persona_score ? row.persona_score.toFixed(2) : '-'}</td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Fetch data when page loads
+        document.addEventListener('DOMContentLoaded', fetchData);
+    </script>
+</body>
+</html>

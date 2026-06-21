@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Supabase</title>
+</head>
+<body>
+    <h2>กำลังส่งข้อมูลทดสอบ 3 ชุดไปยัง Supabase...</h2>
+    <div id="log" style="font-family: monospace; white-space: pre-wrap; background: #eee; padding: 10px;"></div>
+    
+    <script>
+        const SUPABASE_URL = "https://gwrxkptbrpssnmrvnkfu.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3cnhrcHRicnBzc25tcnZua2Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwMDgwOTYsImV4cCI6MjA5NzU4NDA5Nn0.Qvx1-6bqbS61p_bIiH3ekCXnwAlvD3sU0sC2uJgmK_E";
+
+        const cases = [
+          {
+            played_timestamp: "21/06/2026 14:40:00",
+            time_spent_mins: 5,
+            player_code: "P-1111",
+            player_name: "Test User 1 (สายสมดุล)",
+            player_position: "นายกเทศมนตรี",
+            organization_type: "อบต. ก",
+            experience_years: 5,
+            disaster_experience: "เคย",
+            r1_hazard: "น้ำท่วมฉับพลัน",
+            r1_system: "ระบบระบายน้ำ",
+            r1_mitigation: "ขุดลอกคลอง, สร้างเขื่อน",
+            r1_adaptation: "แผนอพยพ, ศูนย์พักพิง",
+            r1_score_sus: 3.5,
+            r1_score_spd: 4.0,
+            r1_score_inn: 2.5,
+            r1_score_int: 3.0,
+            r2_hazard: "ภัยแล้ง",
+            r2_system: "แหล่งน้ำ",
+            r2_mitigation: "ปลูกป่า, ธนาคารน้ำใต้ดิน, ทำฝนหลวง",
+            r2_adaptation: "แจกจ่ายน้ำ, ส่งเสริมพืชใช้น้ำน้อย, ประกันภัยพืชผล",
+            r2_score_sus: 4.5,
+            r2_score_spd: 3.0,
+            r2_score_inn: 4.0,
+            r2_score_int: 4.5,
+            persona_style: "ผู้นำสายสมดุล (Tier 4)",
+            persona_score: 15.5
+          },
+          {
+            played_timestamp: "21/06/2026 14:45:00",
+            time_spent_mins: 3,
+            player_code: "P-2222",
+            player_name: "Test User 2 (สายรวดเร็ว)",
+            player_position: "กำนัน",
+            organization_type: "เทศบาล ข",
+            experience_years: 2,
+            disaster_experience: "ไม่เคย",
+            r1_hazard: "ฝุ่น PM2.5",
+            r1_system: "สาธารณสุข",
+            r1_mitigation: "ฉีดน้ำล้างถนน, ห้ามเผาป่า",
+            r1_adaptation: "แจกหน้ากาก, เครื่องฟอกอากาศ",
+            r1_score_sus: 2.0,
+            r1_score_spd: 4.5,
+            r1_score_inn: 2.0,
+            r1_score_int: 2.5,
+            r2_hazard: "แผ่นดินไหว",
+            r2_system: "อาคารและสิ่งก่อสร้าง",
+            r2_mitigation: "เสริมโครงสร้างตึก, จัดโซนนิ่ง",
+            r2_adaptation: "กระเป๋าฉุกเฉิน, ฝึกซ้อมหนีไฟ, ศูนย์การแพทย์ชั่วคราว",
+            r2_score_sus: 2.5,
+            r2_score_spd: 4.0,
+            r2_score_inn: 3.0,
+            r2_score_int: 3.0,
+            persona_style: "ผู้นำระดับต้น (Tier 2)",
+            persona_score: 10.0
+          },
+          {
+            played_timestamp: "21/06/2026 14:50:00",
+            time_spent_mins: 8,
+            player_code: "P-3333",
+            player_name: "Test User 3 (สุดยอดวิสัยทัศน์)",
+            player_position: "ผู้ว่าฯ",
+            organization_type: "อบจ. ค",
+            experience_years: 15,
+            disaster_experience: "เคย",
+            r1_hazard: "น้ำท่วมฉับพลัน",
+            r1_system: "เศรษฐกิจท้องถิ่น",
+            r1_mitigation: "ภาษีสิ่งแวดล้อม, ระบบเตือนภัยล่วงหน้า",
+            r1_adaptation: "ประกันภัยพืชผล, โยกย้ายที่ตั้ง",
+            r1_score_sus: 4.5,
+            r1_score_spd: 3.5,
+            r1_score_inn: 4.5,
+            r1_score_int: 4.0,
+            r2_hazard: "พายุหมุนเขตร้อน",
+            r2_system: "ไฟฟ้าและการสื่อสาร",
+            r2_mitigation: "นำสายไฟลงดิน, พลังงานทดแทน, วางผังเมืองใหม่",
+            r2_adaptation: "รถสื่อสารเคลื่อนที่, ซ่อมแซมด่วน, แผนสำรองข้อมูล",
+            r2_score_sus: 4.5,
+            r2_score_spd: 4.0,
+            r2_score_inn: 4.5,
+            r2_score_int: 4.5,
+            persona_style: "ผู้นำสุดยอดวิสัยทัศน์ (Tier 6)",
+            persona_score: 22.5
+          }
+        ];
+
+        function logMsg(msg) {
+            document.getElementById('log').innerHTML += msg + "<br>";
+        }
+
+        async function runTests() {
+            for (let i = 0; i < cases.length; i++) {
+                logMsg(`กำลังส่ง Case ที่ ${i + 1}...`);
+                try {
+                    const response = await fetch(`${SUPABASE_URL}/rest/v1/game_sessions`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                            'Prefer': 'return=minimal'
+                        },
+                        body: JSON.stringify(cases[i])
+                    });
+
+                    if (!response.ok) {
+                        const errText = await response.text();
+                        logMsg(`❌ Case ${i + 1} ล้มเหลว: ${response.status} ${errText}`);
+                    } else {
+                        logMsg(`✅ Case ${i + 1} สำเร็จ!`);
+                    }
+                } catch (error) {
+                    logMsg(`❌ Case ${i + 1} Error: ` + error.message);
+                }
+            }
+            logMsg("<b>--- ทดสอบเสร็จสิ้นทั้งหมด สามารถเช็คตารางใน Supabase ได้เลย ---</b>");
+        }
+
+        runTests();
+    </script>
+</body>
+</html>
